@@ -61,6 +61,7 @@ int main() {
 | 헤더 | 내용 |
 |---|---|
 | `srf_point_cloud/nodes/point_cloud_merge_node.hpp` | `PointCloudMergeNode` — [문서](docs/point_cloud_merge_KO.md) |
+| `srf_point_cloud/nodes/depth_to_point_cloud_node.hpp` | `DepthToPointCloudNode`: 깊이 영상을 점구름으로 — [문서](docs/depth_to_point_cloud_KO.md) |
 
 ## 흐름
 

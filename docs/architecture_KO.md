@@ -2,7 +2,7 @@
 
 # 구조
 
-> **요약**: 노드는 `point_cloud_merge` 하나다. `sensor_msgs/PointCloud2` 토픽 여럿과 TF 를 읽어 점구름 하나를 낸다. 파라미터와 토픽은 [point_cloud_merge](point_cloud_merge_KO.md) 에 있다.
+> **요약**: 여기는 `point_cloud_merge` 의 설명이다 ([depth_to_point_cloud](depth_to_point_cloud_KO.md) 은 렌즈 값 말고는 상태가 없는 따로 도는 노드다). `sensor_msgs/PointCloud2` 토픽 여럿과 TF 를 읽어 점구름 하나를 낸다. 파라미터와 토픽은 [point_cloud_merge](point_cloud_merge_KO.md) 에 있다.
 
 ## 부분
 

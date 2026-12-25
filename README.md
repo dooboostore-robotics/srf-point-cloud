@@ -61,6 +61,7 @@ Part of the [srf family](https://github.com/dooboostore-robotics/srf#the-srf-fam
 | Header | Contents |
 |---|---|
 | `srf_point_cloud/nodes/point_cloud_merge_node.hpp` | `PointCloudMergeNode` — [docs](docs/point_cloud_merge.md) |
+| `srf_point_cloud/nodes/depth_to_point_cloud_node.hpp` | `DepthToPointCloudNode`: a depth image becomes a cloud — [docs](docs/depth_to_point_cloud.md) |
 
 ## Flow
 

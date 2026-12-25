@@ -2,7 +2,7 @@ English · [한국어](architecture_KO.md)
 
 # Architecture
 
-> **Summary**: One node, `point_cloud_merge`. It reads several `sensor_msgs/PointCloud2` topics and TF, and publishes one cloud. Parameters and topics are in [point_cloud_merge](point_cloud_merge.md).
+> **Summary**: This page is about `point_cloud_merge` ([depth_to_point_cloud](depth_to_point_cloud.md) is a separate node with no state but the lens). It reads several `sensor_msgs/PointCloud2` topics and TF, and publishes one cloud. Parameters and topics are in [point_cloud_merge](point_cloud_merge.md).
 
 ## Parts
 
