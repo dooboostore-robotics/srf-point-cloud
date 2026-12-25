@@ -1,4 +1,4 @@
-#include "srf_point_cloud/nodes/point_cloud_concatenate_node.hpp"
+#include "srf_point_cloud/nodes/point_cloud_merge_node.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -50,7 +50,7 @@ srf_engine::msgs::PointCloud2 pack(const std::vector<std::array<float, 3>>& poin
 }
 }  // namespace
 
-PointCloudConcatenateNode::PointCloudConcatenateNode(srf_engine::Context& context, std::string name,
+PointCloudMergeNode::PointCloudMergeNode(srf_engine::Context& context, std::string name,
                                                      std::map<std::string, srf_engine::ParamValue> parameters)
     : Node(context, std::move(name), std::move(parameters)) {
   const srf_engine::msgs::rcl_interfaces::ParameterDescriptor read_only{.read_only = true};
@@ -64,8 +64,8 @@ PointCloudConcatenateNode::PointCloudConcatenateNode(srf_engine::Context& contex
     diagnostics_timer_.cancel();
     diagnostics_timer_ = create_timer(period, [this] { publish_diagnostics(); });
   });
-  if (topics.empty()) throw std::invalid_argument("PointCloudConcatenateNode: input_topics 가 비었다 — 합칠 클라우드 토픽을 적는다");
-  if (output_frame_.empty()) throw std::invalid_argument("PointCloudConcatenateNode: output_frame 이 비었다");
+  if (topics.empty()) throw std::invalid_argument("PointCloudMergeNode: input_topics 가 비었다 — 합칠 클라우드 토픽을 적는다");
+  if (output_frame_.empty()) throw std::invalid_argument("PointCloudMergeNode: output_frame 이 비었다");
 
   tf_listener_ = std::make_unique<srf_tf::TransformListener>(tf_buffer_, *this);
   publisher_ = create_publisher<srf_engine::msgs::PointCloud2>(output_topic, srf_engine::QOS_SENSOR_DATA);
@@ -75,21 +75,21 @@ PointCloudConcatenateNode::PointCloudConcatenateNode(srf_engine::Context& contex
   for (std::size_t i = 0; i < topics.size(); ++i)
     subscriptions_.push_back(subscribe<srf_engine::msgs::PointCloud2>(
         topics[i], [this, i](const srf_engine::msgs::PointCloud2& m) { on_cloud(i, m); }, srf_engine::QOS_SENSOR_DATA));
-  logger().info("PointCloudConcatenateNode: %zu 입력 → %s (%s, 움직임 보정 %s)", topics.size(), output_topic.c_str(), output_frame_.c_str(),
+  logger().info("PointCloudMergeNode: %zu 입력 → %s (%s, 움직임 보정 %s)", topics.size(), output_topic.c_str(), output_frame_.c_str(),
                 fixed_frame_.empty() ? "끔" : fixed_frame_.c_str());
 }
 
-PointCloudConcatenateNode::~PointCloudConcatenateNode() {
+PointCloudMergeNode::~PointCloudMergeNode() {
   shutdown();  // 구독 · 타이머가 아래 멤버를 더 만지지 못하게
 }
 
-void PointCloudConcatenateNode::on_cloud(std::size_t input, const srf_engine::msgs::PointCloud2& cloud) {
+void PointCloudMergeNode::on_cloud(std::size_t input, const srf_engine::msgs::PointCloud2& cloud) {
   {
     std::lock_guard<std::mutex> lock(mutex_);
     ++inputs_[input].received;
     const double stamp = cloud.header.stamp;
     if (published_stamp_ && stamp <= *published_stamp_) {
-      logger().debug("PointCloudConcatenateNode: %s 시각 %.3f 은 이미 낸 %.3f 보다 이르다: 버린다", inputs_[input].topic.c_str(), stamp, *published_stamp_);
+      logger().debug("PointCloudMergeNode: %s 시각 %.3f 은 이미 낸 %.3f 보다 이르다: 버린다", inputs_[input].topic.c_str(), stamp, *published_stamp_);
       return;
     }
     // 이 입력이 아직 없는 묶음 가운데 시각이 가장 가까운 것 (timeout_sec 안)
@@ -105,7 +105,7 @@ void PointCloudConcatenateNode::on_cloud(std::size_t input, const srf_engine::ms
   publish_ready();
 }
 
-void PointCloudConcatenateNode::publish_ready() {
+void PointCloudMergeNode::publish_ready() {
   std::vector<srf_engine::msgs::PointCloud2> out;
   {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -127,7 +127,7 @@ void PointCloudConcatenateNode::publish_ready() {
   for (auto& cloud : out) publisher_.publish(std::move(cloud));
 }
 
-std::optional<srf_engine::msgs::PointCloud2> PointCloudConcatenateNode::merge(const Collector& collector, bool force) {
+std::optional<srf_engine::msgs::PointCloud2> PointCloudMergeNode::merge(const Collector& collector, bool force) {
   double reference = -1e300;
   for (const auto& cloud : collector.clouds)
     if (cloud) reference = std::max(reference, cloud->header.stamp);
@@ -142,7 +142,7 @@ std::optional<srf_engine::msgs::PointCloud2> PointCloudConcatenateNode::merge(co
     } catch (const srf_tf::TransformException& e) {
       if (!force) return std::nullopt;  // TF 가 그 시각까지 아직 안 왔다: 다음 차례에 다시
       ++inputs_[i].tf_failures;
-      logger().debug("PointCloudConcatenateNode: %s TF 실패: %s", inputs_[i].topic.c_str(), e.what());
+      logger().debug("PointCloudMergeNode: %s TF 실패: %s", inputs_[i].topic.c_str(), e.what());
     }
   }
   bool rgb = true, any_rgb = false;
@@ -153,7 +153,7 @@ std::optional<srf_engine::msgs::PointCloud2> PointCloudConcatenateNode::merge(co
     }
   if (any_rgb && !rgb && !rgb_warned_) {
     rgb_warned_ = true;
-    logger().warn("PointCloudConcatenateNode: rgb 가 있는 입력과 없는 입력이 섞였다 — 합친 클라우드에서 rgb 를 뺀다");
+    logger().warn("PointCloudMergeNode: rgb 가 있는 입력과 없는 입력이 섞였다 — 합친 클라우드에서 rgb 를 뺀다");
   }
   const bool viewpoint = add_viewpoint_.value();
   std::vector<std::array<float, 3>> points, merged, viewpoints;
@@ -165,7 +165,7 @@ std::optional<srf_engine::msgs::PointCloud2> PointCloudConcatenateNode::merge(co
     }
     if (!moves[i]) continue;
     if (!srf_engine::read_cloud(*collector.clouds[i], points, colors)) {
-      logger().warn("PointCloudConcatenateNode: %s 를 읽지 못했다 (x · y · z FLOAT32 이 없거나 데이터가 모자라다)", inputs_[i].topic.c_str());
+      logger().warn("PointCloudMergeNode: %s 를 읽지 못했다 (x · y · z FLOAT32 이 없거나 데이터가 모자라다)", inputs_[i].topic.c_str());
       continue;
     }
     const auto& move = *moves[i];
@@ -182,7 +182,7 @@ std::optional<srf_engine::msgs::PointCloud2> PointCloudConcatenateNode::merge(co
   return pack(merged, rgb ? &merged_colors : nullptr, viewpoint ? &viewpoints : nullptr, output_frame_, reference);
 }
 
-void PointCloudConcatenateNode::publish_diagnostics() {
+void PointCloudMergeNode::publish_diagnostics() {
   srf_engine::msgs::DiagnosticArray array;
   array.header.stamp = now();
   {

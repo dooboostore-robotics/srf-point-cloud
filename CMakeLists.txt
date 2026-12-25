@@ -39,8 +39,8 @@ endif()
 
 option(SRF_POINT_CLOUD_BUILD_TESTS "Build srf_point_cloud tests" ${_srf_point_cloud_tests_default})
 
-# Point cloud nodes that do not build a map: concatenate_data (several sensors → one cloud in one frame at one time).
-add_library(srf_point_cloud STATIC src/nodes/point_cloud_concatenate_node.cpp)
+# Point cloud nodes that do not build a map: point_cloud_merge (several sensors → one cloud in one frame at one time).
+add_library(srf_point_cloud STATIC src/nodes/point_cloud_merge_node.cpp)
 add_library(srf_point_cloud::srf_point_cloud ALIAS srf_point_cloud)
 target_include_directories(srf_point_cloud PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -52,7 +52,7 @@ if(SRF_POINT_CLOUD_BUILD_TESTS)
   get_target_property(SRF_ENGINE_SOURCE_DIR srf_engine SOURCE_DIR)  # the engine's test framework (srf-engine/tests)
   enable_testing()
   add_executable(srf_point_cloud_tests
-    tests/test_concatenate.cpp
+    tests/test_point_cloud_merge.cpp
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp)
   target_include_directories(srf_point_cloud_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
   target_link_libraries(srf_point_cloud_tests PRIVATE srf_point_cloud::srf_point_cloud)

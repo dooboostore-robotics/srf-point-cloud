@@ -1,4 +1,4 @@
-// PointCloudConcatenateNode (concatenate_data): 두 센서 프레임의 클라우드 → output_frame 하나 (기하 · vp 필드), 움직임 보정 (odom 이 움직이는 TF), timeout
+// PointCloudMergeNode (point_cloud_merge): 두 센서 프레임의 클라우드 → output_frame 하나 (기하 · vp 필드), 움직임 보정 (odom 이 움직이는 TF), timeout
 #include <cmath>
 #include <memory>
 #include <optional>
@@ -10,7 +10,7 @@
 #include "srf_engine/math.hpp"
 #include "srf_engine/node.hpp"
 #include "srf_engine/time/time.hpp"
-#include "srf_point_cloud/nodes/point_cloud_concatenate_node.hpp"
+#include "srf_point_cloud/nodes/point_cloud_merge_node.hpp"
 #include "srf_tf/tf_topics.hpp"
 #include "test_framework.hpp"
 
@@ -80,10 +80,10 @@ const std::vector<std::array<float, 3>> kSeenFront{{0.0F, 0.0F, 2.0F}, {0.5F, -0
 const std::vector<std::array<float, 3>> kSeenRear{{-0.3F, 0.1F, 1.0F}};
 }  // namespace
 
-SRF_TEST(concatenate_merges_two_sensor_frames_into_base_link_with_viewpoints) {
+SRF_TEST(point_cloud_merge_puts_two_sensor_frames_into_base_link_with_viewpoints) {
   Rig rig;
-  srf_point_cloud::PointCloudConcatenateNode node(
-      rig.context, "concatenate_data", Params{{"input_topics", std::vector<std::string>{"cam/front", "cam/rear"}}, {"fixed_frame", std::string()}});
+  srf_point_cloud::PointCloudMergeNode node(
+      rig.context, "point_cloud_merge", Params{{"input_topics", std::vector<std::string>{"cam/front", "cam/rear"}}, {"fixed_frame", std::string()}});
   rig.cloud("front", "front_optical", 10.00, kSeenFront);
   CHECK(rig.out.empty());  // 다른 입력을 기다린다
   rig.cloud("rear", "rear_optical", 10.02, kSeenRear);
@@ -109,9 +109,9 @@ SRF_TEST(concatenate_merges_two_sensor_frames_into_base_link_with_viewpoints) {
   CHECK(colors[2] == (std::array<std::uint8_t, 3>{10, 20, 30}));
 }
 
-SRF_TEST(concatenate_compensates_motion_through_the_fixed_frame) {
+SRF_TEST(point_cloud_merge_compensates_motion_through_the_fixed_frame) {
   Rig rig;
-  srf_point_cloud::PointCloudConcatenateNode node(rig.context, "concatenate_data",
+  srf_point_cloud::PointCloudMergeNode node(rig.context, "point_cloud_merge",
                                                                  Params{{"input_topics", std::vector<std::string>{"cam/front", "cam/rear"}}});
   // 몸이 odom 에서 1 m/s 로 앞으로 가며 1.5 rad/s 로 돈다 — 10.0 s 와 10.1 s 의 자세
   const auto at = [](double t) { return pose(1.0 * (t - 10.0), 0.0, 0.0, 0.0, 0.0, 1.5 * (t - 10.0)); };
@@ -137,10 +137,10 @@ SRF_TEST(concatenate_compensates_motion_through_the_fixed_frame) {
   CHECK(std::hypot(points[0][0] - 2.1, points[0][1]) > 0.2);
 }
 
-SRF_TEST(concatenate_publishes_what_arrived_after_the_timeout) {
+SRF_TEST(point_cloud_merge_publishes_what_arrived_after_the_timeout) {
   Rig rig;
-  srf_point_cloud::PointCloudConcatenateNode node(
-      rig.context, "concatenate_data",
+  srf_point_cloud::PointCloudMergeNode node(
+      rig.context, "point_cloud_merge",
       Params{{"input_topics", std::vector<std::string>{"cam/front", "cam/rear"}}, {"fixed_frame", std::string()}, {"timeout_sec", 0.1}, {"add_viewpoint", false}});
   rig.cloud("front", "front_optical", 10.0, kSeenFront);
   rig.clock->set(10.05);
@@ -169,10 +169,10 @@ SRF_TEST(concatenate_publishes_what_arrived_after_the_timeout) {
   CHECK_EQ(3u, rig.out.size());
 }
 
-SRF_TEST(concatenate_matches_clouds_by_stamp_when_one_camera_arrives_in_bursts) {
+SRF_TEST(point_cloud_merge_matches_clouds_by_stamp_when_one_camera_arrives_in_bursts) {
   Rig rig;
-  srf_point_cloud::PointCloudConcatenateNode node(
-      rig.context, "concatenate_data",
+  srf_point_cloud::PointCloudMergeNode node(
+      rig.context, "point_cloud_merge",
       Params{{"input_topics", std::vector<std::string>{"cam/front", "cam/rear"}}, {"fixed_frame", std::string()}, {"timeout_sec", 0.15}, {"add_viewpoint", false}});
   // 앞 카메라 장이 몰려 온 뒤에 뒤 카메라 장이 온다 (같은 순간에 찍었다)
   for (const double t : {10.0, 10.1, 10.2}) rig.cloud("front", "front_optical", t, kSeenFront);
@@ -189,7 +189,7 @@ SRF_TEST(concatenate_matches_clouds_by_stamp_when_one_camera_arrives_in_bursts) 
   if (rig.out.size() == 3) CHECK_EQ(2u, rig.out[2].width);
 }
 
-SRF_TEST(concatenate_needs_input_topics) {
+SRF_TEST(point_cloud_merge_needs_input_topics) {
   Rig rig;
-  CHECK_THROWS_AS(srf_point_cloud::PointCloudConcatenateNode(rig.context, "concatenate_data"), std::invalid_argument);
+  CHECK_THROWS_AS(srf_point_cloud::PointCloudMergeNode(rig.context, "point_cloud_merge"), std::invalid_argument);
 }

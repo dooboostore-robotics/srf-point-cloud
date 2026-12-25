@@ -1,6 +1,6 @@
 # Contributing to srf-point-cloud
 
-Thank you for helping out! srf-point-cloud is the point cloud library for srf: concatenate_data, which merges the clouds of several sensors. It is part of the srf family of repositories
+Thank you for helping out! srf-point-cloud is the point cloud library for srf: point_cloud_merge, which merges the clouds of several sensors. It is part of the srf family of repositories
 (a ROS 2–style C++20 robotics framework that needs no ROS) published by the
 [dooboostore-robotics](https://github.com/dooboostore-robotics) organization.
 
@@ -82,8 +82,8 @@ Please do **not** report security vulnerabilities in public issues — see [SECU
 
 ## Documentation
 
-[`README.md`](README.md) — what this repository provides, and [`docs/`](docs/) — one page per node: topics, parameters
-and how it works.
+[`README.md`](README.md) — what this repository provides, and [`docs/`](docs/) — one page per node (topics, parameters
+and how it works) and [`architecture.md`](docs/architecture.md) (parts, threads, flow).
 
 ## License
 

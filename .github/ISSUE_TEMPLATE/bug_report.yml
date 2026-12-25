@@ -12,7 +12,7 @@ body:
     attributes:
       label: Component
       options:
-        - "concatenate_data"
+        - "point_cloud_merge"
         - "Documentation"
         - "Build / CI"
         - "Other"

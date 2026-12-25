@@ -1,7 +1,7 @@
 #pragma once
 
-// concatenate_data: 여러 포인트 클라우드 (카메라 여럿 — 저마다 자기 광학 프레임) 를 TF 로 한 프레임 · 한 시각에 모아 하나로 낸다
-//   (Autoware autoware_pointcloud_preprocessor 의 concatenate_data 와 같은 자리). 받는 쪽 (재구성 · ICP · cartographer) 은 토픽 하나만 본다.
+// point_cloud_merge: 여러 포인트 클라우드 (카메라 여럿 — 저마다 자기 광학 프레임) 를 TF 로 한 프레임 · 한 시각에 모아 하나로 낸다
+//   (Autoware autoware_pointcloud_preprocessor 의 합치기와 같은 자리). 받는 쪽 (재구성 · ICP · cartographer) 은 토픽 하나만 본다.
 //
 //   묶음 (Autoware 의 collector): 클라우드는 시각이 가장 가까운 (timeout_sec 안) 묶음 — 그 입력이 아직 없는 — 에 들고, 없으면 새 묶음을 연다.
 //     카메라마다 장이 몰려 와도 (렌더 · USB 가 한쪽을 늦춘다) 같은 시각끼리 묶인다. 묶음은 시각 차례로 낸다: 입력이 다 왔거나,
@@ -34,13 +34,13 @@
 
 namespace srf_point_cloud {
 
-class PointCloudConcatenateNode final : public srf_engine::Node {
+class PointCloudMergeNode final : public srf_engine::Node {
  public:
-  explicit PointCloudConcatenateNode(srf_engine::Context& context, std::string name = "concatenate_data",
+  explicit PointCloudMergeNode(srf_engine::Context& context, std::string name = "point_cloud_merge",
                                      std::map<std::string, srf_engine::ParamValue> parameters = {});
-  ~PointCloudConcatenateNode() override;
-  PointCloudConcatenateNode(const PointCloudConcatenateNode&) = delete;
-  PointCloudConcatenateNode& operator=(const PointCloudConcatenateNode&) = delete;
+  ~PointCloudMergeNode() override;
+  PointCloudMergeNode(const PointCloudMergeNode&) = delete;
+  PointCloudMergeNode& operator=(const PointCloudMergeNode&) = delete;
 
  private:
   struct Input {
