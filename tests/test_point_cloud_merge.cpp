@@ -9,7 +9,7 @@
 #include "srf_engine/context.hpp"
 #include "srf_engine/math.hpp"
 #include "srf_engine/node.hpp"
-#include "srf_engine/time/time.hpp"
+#include "srf_engine/time/simulated_time_source.hpp"
 #include "srf_point_cloud/nodes/point_cloud_merge_node.hpp"
 #include "srf_tf/tf_topics.hpp"
 #include "test_framework.hpp"
